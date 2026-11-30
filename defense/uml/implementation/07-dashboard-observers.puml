@@ -1,0 +1,57 @@
+@startuml
+!include _style.iuml
+title SD-07 - Load the dashboard and notify views (Observer)
+participant "controller : SkillSwapController" as C
+participant "server.mjs (module)" as H
+participant "service : SkillSwapService" as S
+participant "store : SkillSwapStore" as R
+participant "request : SessionRequest" as X
+participant "state : SessionState" as P
+participant "view : SkillSwapView" as V
+participant "sessionViews : DashboardSessions" as D
+participant "sessionListObserver : ObserverContract" as L
+participant "sessionSummaryObserver : ObserverContract" as M
+
+[-> C : refreshDashboard()
+C -> C : api(path, options)
+C -> H : handleRequest(req, res)\n[HTTP GET /api/dashboard]
+H -> S : student(actorId)
+S -> R : studentById(actorId)
+R --> S : demo student
+S --> H : student
+H -> S : dashboard(actorId)
+S -> S : student(actorId)
+S -> R : studentById(actorId)
+R --> S : student profile
+S -> R : requestsFor(actorId)
+R --> S : this student's joined request rows
+loop for each saved request
+  S -> X : <<create>> SessionRequest(row)
+  note over X, P : Restore the saved concrete State.
+  S -> X : allowedActions(actorId, now)
+  X -> P : allowedActions(actorId, now)
+  P --> X : action list
+  X --> S : action list
+end
+note right of S
+  Information Expert: calculate pending, accepted,
+  completed and incomingPending totals from these sessions.
+end note
+S -> R : ownedListings(actorId)
+R --> S : active and archived own offers
+S --> H : { student, listings, sessions, summary }
+H -> H : json(res, status, data)
+H --> C : HTTP 200 + snapshot
+note right of C : Display only if the student/revision is still current.
+C -> V : renderDashboard(data)
+C -> D : publish(data)
+D -> L : update(snapshot)
+L -> V : renderSessionList(snapshot)
+D -> M : update(snapshot)
+M -> V : renderSessionSummary(snapshot)
+note over D, M
+  Startup subscribes the two callback objects once.
+  The summary View displays supplied totals; it does not count sessions.
+  This updates one page, not other browsers in real time.
+end note
+@enduml

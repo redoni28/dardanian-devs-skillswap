@@ -1,0 +1,26 @@
+// Actual SessionRequest class captured from service.mjs before the State refactor.
+// Evidence only; this file is not imported by the running app.
+export class SessionRequest {
+  constructor(row) { Object.assign(this, row); }
+
+  allowedActions(actorId, now) {
+    const tutor = actorId === this.tutorId;
+    const learner = actorId === this.learnerId;
+    if (this.status === 'PENDING') {
+      if (tutor) return now < this.startAt ? ['accept', 'decline'] : ['decline'];
+      return learner ? ['cancel'] : [];
+    }
+    if (this.status === 'ACCEPTED') {
+      if (now < this.startAt && (tutor || learner)) return ['cancel'];
+      if (now >= this.endAt && tutor) return ['complete'];
+    }
+    return [];
+  }
+
+  changeStatus(action, actorId, now) {
+    if (!this.allowedActions(actorId, now).includes(action)) {
+      throw new AppError(409, 'You cannot take this action on the request right now.');
+    }
+    this.status = { accept: 'ACCEPTED', decline: 'DECLINED', cancel: 'CANCELLED', complete: 'COMPLETED' }[action];
+  }
+}

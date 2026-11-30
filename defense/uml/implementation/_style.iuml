@@ -1,0 +1,17 @@
+skinparam backgroundColor #F8FAF6
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 16
+skinparam ArrowColor #355346
+skinparam ParticipantBorderColor #355346
+skinparam ParticipantBackgroundColor #E1EEDF
+skinparam ActorBorderColor #355346
+skinparam ActorBackgroundColor #E1EEDF
+skinparam LifeLineBorderColor #7D9180
+skinparam NoteBackgroundColor #FFF7DF
+skinparam NoteBorderColor #BDA76D
+skinparam sequenceGroupBackgroundColor #EFF4EC
+skinparam sequenceGroupBorderColor #7D9180
+skinparam maxMessageSize 90
+hide footbox
+autonumber

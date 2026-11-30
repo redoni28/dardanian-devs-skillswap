@@ -1,0 +1,53 @@
+@startuml
+!include _style.iuml
+title SD-06 - Decline, cancel, or complete a session
+actor Participant as U
+participant "controller : SkillSwapController" as C
+participant "server.mjs (module)" as H
+participant "service : SkillSwapService" as S
+participant "store : SkillSwapStore" as R
+participant "request : SessionRequest" as X
+participant "state : SessionState" as P
+
+note over U, C : Cancellation is confirmed before calling runAction().
+U -> C : runAction(button, action)
+note right of C : The supplied action callback calls api().
+C -> C : api(path, options)
+C -> H : handleRequest(req, res)\n[HTTP POST /api/requests/:id/:action]
+H -> S : student(actorId)
+S -> R : studentById(actorId)
+R --> S : demo student
+S --> H : student
+H -> S : actOnRequest(actorId, requestId, action)
+S -> R : transaction(work)
+group inside transaction callback; BEGIN IMMEDIATE
+  S -> R : requestById(requestId)
+  R --> S : request row / missing
+  note right of S : Require a participating student.
+  S -> X : <<create>> SessionRequest(row)
+  note right of X : Restore the concrete State from the saved status.
+  S -> X : changeStatus(action, actorId, now)
+  X -> P : changeStatus(action, actorId, now)
+  P -> P : allowedActions(actorId, now)
+  alt action permitted
+    P -> P : transition(action)
+    P -> X : setState(nextState)
+    S -> R : saveRequestStatus(request)
+    R --> S : saved label
+    note over S, R : Complete callback; COMMIT.
+  else action forbidden
+    note over S, P : Throw AppError; transaction rolls back with no saved change.
+  end
+end
+R --> S : result after COMMIT, or propagated error
+S --> H : { id, status } / error
+H -> H : json(res, status, data)
+H --> C : HTTP response
+ref over C : On success: notify, refresh offers and dashboard (SD-02, SD-07).
+note over S, P
+  PendingState: tutor may decline; learner may cancel.
+  AcceptedState: either participant may cancel before start;
+  tutor may complete at/after end. Terminal states allow no action.
+  No accepted-overlap query is needed for these three actions.
+end note
+@enduml

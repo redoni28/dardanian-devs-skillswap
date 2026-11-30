@@ -1,0 +1,54 @@
+@startuml
+!include _style.iuml
+title SD-04 - Request a future learning session
+actor Learner as U
+participant "controller : SkillSwapController" as C
+participant "view : SkillSwapView" as V
+participant "server.mjs (module)" as H
+participant "service : SkillSwapService" as S
+participant "store : SkillSwapStore" as R
+
+U -> C : openRequest(offer)
+note right of C : Install the request's saveEditor(form) callback.
+C -> V : openRequest(offer)
+V -> V : openEditor(title, fields, label)
+U -> C : submitEditor(form)
+C -> C : saveEditor(form)
+note right of C : Convert the form's local dates to ISO timestamps.
+C -> C : api(path, options)
+C -> H : handleRequest(req, res)\n[HTTP POST /api/requests]
+H -> S : student(actorId)
+S -> R : studentById(actorId)
+R --> S : demo learner
+S --> H : student
+H -> H : readForm(req)
+H -> S : requestSession(actorId, form)
+note right of S : Validate ID, date range, meeting place and message.
+S -> R : transaction(work)
+group inside transaction callback; BEGIN IMMEDIATE
+  S -> R : listingById(listingId)
+  R --> S : listing / missing
+  alt active offer, different owner, future start
+    S -> R : addRequest(fields)
+    R --> S : new request ID
+  else invalid request
+    note over S, R : Throw AppError; transaction rolls back without an insert.
+  end
+end
+R --> S : result after COMMIT, or propagated error
+S --> H : { id, status: PENDING } / error
+H -> H : json(res, status, data)
+H --> C : HTTP response
+alt success
+  C -> V : showView("dashboard")
+  C -> V : notify(message)
+  ref over C, V : Refresh offers (SD-02) and dashboard (SD-07)
+else rejected
+  note over C, V : Keep the form open and show its error.
+end
+note over S, R
+  SQLite supplies the PENDING default. No SessionRequest object
+  is constructed in this create path. It is restored when read later.
+  Pending requests do not reserve time.
+end note
+@enduml

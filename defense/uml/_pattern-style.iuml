@@ -1,0 +1,16 @@
+skinparam backgroundColor #F4F8FA
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 17
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #193549
+skinparam ClassHeaderBackgroundColor #EAF4F6
+skinparam ObjectBackgroundColor #FFFFFF
+skinparam ObjectBorderColor #193549
+skinparam ObjectHeaderBackgroundColor #EAF4F6
+skinparam ArrowColor #007F8B
+skinparam NoteBackgroundColor #EAF4F6
+skinparam NoteBorderColor #007F8B
+skinparam roundcorner 6
+hide circle

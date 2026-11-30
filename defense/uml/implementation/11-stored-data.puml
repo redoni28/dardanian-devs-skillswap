@@ -1,0 +1,56 @@
+@startuml
+title CD-02 - Stored records and relationships (not JavaScript classes)
+skinparam backgroundColor #F8FAF6
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 17
+skinparam classAttributeIconSize 0
+skinparam ClassHeaderBackgroundColor #E1EEDF
+skinparam ClassBorderColor #355346
+hide empty members
+hide circle
+
+class "students row" as StudentRow <<SQLite record>> {
+  id: INTEGER {PK}
+  name: TEXT
+  bio: TEXT
+  learningInterests: TEXT
+}
+class "listings row" as ListingRow <<SQLite record>> {
+  id: INTEGER {PK}
+  ownerId: INTEGER {FK}
+  title: TEXT
+  description: TEXT
+  category: TEXT
+  availabilityNote: TEXT
+  active: INTEGER {0 or 1}
+}
+class "requests row" as RequestRow <<SQLite record>> {
+  id: INTEGER {PK}
+  listingId: INTEGER {FK}
+  learnerId: INTEGER {FK}
+  startAt: INTEGER {epoch milliseconds}
+  endAt: INTEGER {epoch milliseconds}
+  meetingDetails: TEXT
+  message: TEXT
+  status: TEXT
+}
+StudentRow "1" -- "0..*" ListingRow : ownerId
+ListingRow "1" -- "0..*" RequestRow : listingId
+StudentRow "1" -- "0..*" RequestRow : learnerId
+
+note bottom of RequestRow
+  Tutor is derived from requests.listingId -> listings.ownerId.
+  Query results include tutorId and display names; those are not stored request columns.
+  Status is PENDING, ACCEPTED, DECLINED, CANCELLED or COMPLETED.
+  endAt > startAt is a database constraint.
+end note
+note bottom of ListingRow
+  Category is a fixed string choice in this demo, not a SkillCategory class/table.
+  Archive changes active to 0; rows and existing requests remain.
+end note
+note bottom of StudentRow
+  One student may teach and learn.
+  The demo selector replaces login, email and password fields.
+end note
+@enduml

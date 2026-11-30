@@ -1,0 +1,220 @@
+@startuml
+title CD-01 - SkillSwap implementation: application classes and called methods
+skinparam backgroundColor #F8FAF6
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 15
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #355346
+skinparam ClassHeaderBackgroundColor #E1EEDF
+skinparam ArrowColor #355346
+skinparam packageStyle rectangle
+hide empty members
+hide circle
+
+package "Browser" {
+  class SkillSwapController <<Controller>> {
+    + view: SkillSwapView
+    + sessionViews: DashboardSessions
+    + studentId: Number
+    + offers: Array
+    + dashboard: Object
+    + revision: Number
+    + latestSearch: Number
+    + latestDashboard: Number
+    + constructor(view, sessionViews)
+    + bindEvents()
+    + start()
+    + api(path, options)
+    + refreshOffers()
+    + refreshDashboard()
+    + selectStudent(id)
+    + openListing(offer)
+    + openRequest(offer)
+    + openProfile()
+    + runAction(button, action)
+    + submitEditor(form)
+    + saveEditor(form) {callback property}
+  }
+  class SkillSwapView <<View>> {
+    + categories: Array
+    + element(id)
+    + notify(message, kind)
+    + showView(view)
+    + renderDemo(demo)
+    + beginStudentChange(id)
+    + renderOffers(offers, studentId)
+    + renderDashboard(snapshot)
+    + renderSessionList(snapshot)
+    + renderSessionSummary(snapshot)
+    + openEditor(title, fields, label)
+    + categoryOptions(selected)
+    + openListing(offer)
+    + openRequest(offer)
+    + openProfile(student)
+  }
+  class DashboardSessions <<Subject>> {
+    + observers: Set
+    + constructor()
+    + subscribe(observer): Function
+    + publish(snapshot)
+  }
+  interface ObserverContract <<structural contract>> {
+    + update(snapshot)
+  }
+  class "app.js\n(startup module)" as AppModule <<module>>
+  class "sessionListObserver\n(object literal)" as ListObserver <<ConcreteObserver object>> {
+    + update(snapshot) {callback property}
+  }
+  class "sessionSummaryObserver\n(object literal)" as SummaryObserver <<ConcreteObserver object>> {
+    + update(snapshot) {callback property}
+  }
+}
+
+package "Local Node server" {
+  class "server.mjs\n(functions, not a server class)" as ServerModule <<module>> {
+    + createSkillSwapServer(options)
+    + handleRequest(req, res) {request callback}
+    + readForm(req)
+    + json(res, status, data)
+  }
+  class SkillSwapService <<Service Layer>> {
+    + store: SkillSwapStore
+    + now: Function
+    + constructor(store, now)
+    + student(id)
+    + updateProfile(actorId, form)
+    + ownListing(actorId, listingId)
+    + saveListing(actorId, form, listingId)
+    + archiveListing(actorId, listingId)
+    + requestSession(actorId, form)
+    + actOnRequest(actorId, requestId, action)
+    + dashboard(actorId)
+  }
+  interface SearchContract <<structural contract>> {
+    + search(query, category)
+  }
+  class ListingSearch <<ConcreteComponent>> {
+    + store: SkillSwapStore
+    + constructor(store)
+    + search(query, category)
+  }
+  class TimedListingSearch <<Decorator, ConcreteDecorator>> {
+    + wrapped: search object
+    + record: Function
+    + constructor(search, record)
+    + search(query, category)
+  }
+}
+
+package "Booking lifecycle" {
+  class SessionRequest <<Context>> {
+    + id: Number
+    + listingId: Number
+    + learnerId: Number
+    + tutorId: Number {from query}
+    + startAt: Number
+    + endAt: Number
+    + meetingDetails: String
+    + message: String
+    + state: SessionState
+    + status: String {derived getter}
+    + constructor(row)
+    + setState(state)
+    + allowedActions(actorId, now)
+    + changeStatus(action, actorId, now)
+  }
+  abstract class SessionState <<State>> {
+    + request: SessionRequest
+    + status: String {getter}
+    + constructor(request)
+    + allowedActions(actorId, now)
+    + changeStatus(action, actorId, now)
+    + transition(action)
+  }
+  class PendingState <<ConcreteState>> {
+    + status = PENDING
+    + allowedActions(actorId, now)
+    + transition(action)
+  }
+  class AcceptedState <<ConcreteState>> {
+    + status = ACCEPTED
+    + allowedActions(actorId, now)
+    + transition(action)
+  }
+  class DeclinedState <<ConcreteState>> {
+    + status = DECLINED
+  }
+  class CancelledState <<ConcreteState>> {
+    + status = CANCELLED
+  }
+  class CompletedState <<ConcreteState>> {
+    + status = COMPLETED
+  }
+}
+
+package "SQLite data access" {
+  class SkillSwapStore <<data access and transactions>> {
+    + db: DatabaseSync {Node library}
+    + constructor(filename)
+    + transaction(work)
+    + seed()
+    + students()
+    + studentById(id)
+    + updateStudent(id, fields)
+    + listingById(id)
+    + saveListing(ownerId, fields, id)
+    + archiveListing(id)
+    + findActiveListings(query, category)
+    + ownedListings(studentId)
+    + addRequest(fields)
+    + requestById(id)
+    + hasAcceptedOverlap(request)
+    + saveRequestStatus(request)
+    + requestsFor(studentId)
+    + close()
+  }
+}
+
+AppModule ..> SkillSwapController : creates
+AppModule ..> SkillSwapView : creates
+AppModule ..> DashboardSessions : creates / subscribes callbacks
+AppModule ..> ListObserver : creates
+AppModule ..> SummaryObserver : creates
+SkillSwapController --> SkillSwapView : view
+SkillSwapController --> DashboardSessions : sessionViews
+DashboardSessions o--> ObserverContract : observers
+ListObserver ..|> ObserverContract : provides update
+SummaryObserver ..|> ObserverContract : provides update
+ListObserver ..> SkillSwapView : renderSessionList
+SummaryObserver ..> SkillSwapView : renderSessionSummary
+SkillSwapController ..> ServerModule : HTTP / fetch
+ServerModule ..> SkillSwapService : delegates routes
+ServerModule ..> SearchContract : delegates search
+ListingSearch ..|> SearchContract
+TimedListingSearch ..|> SearchContract
+TimedListingSearch o--> SearchContract : wrapped
+ListingSearch --> SkillSwapStore : store
+SkillSwapService --> SkillSwapStore : store
+SkillSwapService ..> SessionRequest : creates / calls
+SessionRequest o--> SessionState : current state
+SessionState ..> SessionRequest : setState(next)
+SessionState <|-- PendingState
+SessionState <|-- AcceptedState
+SessionState <|-- DeclinedState
+SessionState <|-- CancelledState
+SessionState <|-- CompletedState
+
+legend bottom
+  This is the current JavaScript demo, not the Part 1 Spring/PostgreSQL proposal.
+  Modules and object literals are labeled explicitly; their boxes do not declare extra runtime classes.
+  ObserverContract and SearchContract are structural contracts, not JavaScript base classes.
+  SessionState is an abstract-style base; JavaScript does not enforce an abstract keyword here.
+  Public JavaScript properties use +. Inherited State methods are available on every concrete phase.
+  saveEditor is an async callback property installed by openListing/openRequest/openProfile.
+  handleRequest is a real named function inside createSkillSwapServer; Node calls it for HTTP requests.
+  Native DOM, fetch, SQLite library internals and validation helpers are omitted.
+  Record fields and foreign keys appear separately in CD-02; they are not invented domain classes.
+endlegend
+@enduml

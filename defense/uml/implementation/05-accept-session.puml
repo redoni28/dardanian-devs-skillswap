@@ -1,0 +1,59 @@
+@startuml
+!include _style.iuml
+title SD-05 - Accept a request (State and conflict protection)
+actor Tutor as U
+participant "controller : SkillSwapController" as C
+participant "server.mjs (module)" as H
+participant "service : SkillSwapService" as S
+participant "store : SkillSwapStore" as R
+participant "request : SessionRequest" as X
+participant "state : PendingState" as P
+
+U -> C : runAction(button, action)
+note right of C : The supplied action callback performs the following api() call.
+C -> C : api(path, options)
+C -> H : handleRequest(req, res)\n[HTTP POST /api/requests/:id/accept]
+H -> S : student(actorId)
+S -> R : studentById(actorId)
+R --> S : demo student
+S --> H : student
+H -> S : actOnRequest(actorId, requestId, "accept")
+S -> R : transaction(work)
+group inside transaction callback; BEGIN IMMEDIATE
+  S -> R : requestById(requestId)
+  R --> S : request row with tutorId / missing
+  note right of S : Require that the actor is a participant.
+  S -> X : <<create>> SessionRequest(row)
+  X -> P : <<create>> PendingState(request)
+  X -> X : setState(state)
+  S -> X : changeStatus("accept", actorId, now)
+  X -> P : changeStatus("accept", actorId, now)
+  P -> P : allowedActions(actorId, now)
+  note right of P : Require the tutor, PENDING, and now < startAt.
+  P -> P : transition("accept")
+  P -> X : setState(new AcceptedState(request))
+  S -> R : hasAcceptedOverlap(request)
+  R --> S : overlap exists?
+  alt no accepted overlap for either student
+    S -> R : saveRequestStatus(request)
+    R --> S : saved ACCEPTED label
+    note over S, R : Complete callback; COMMIT.
+  else conflict
+    note over S, R
+      Throw AppError; ROLLBACK.
+      The in-memory State changed, but no new status is saved.
+      The database request remains PENDING.
+    end note
+  end
+end
+R --> S : result after COMMIT, or propagated error
+S --> H : { id, status: ACCEPTED } / error
+H -> H : json(res, status, data)
+H --> C : HTTP 200 / rejection
+ref over C : On success: notify, refresh offers and dashboard (SD-02, SD-07).
+note over H, P
+  Missing request, wrong actor, invalid phase or late acceptance
+  abort before the conflict query/save. State's guard may throw.
+  All writers use the SQLite transaction; no PostgreSQL row locks here.
+end note
+@enduml

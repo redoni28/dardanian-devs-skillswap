@@ -1,0 +1,40 @@
+@startuml
+title SkillSwap - Decorator: participants and code roles
+!include _pattern-style.iuml
+interface "search(query, category)\nStructural contract only" as SearchContract <<Component>> {
+  + search(query, category)
+}
+class ListingSearch <<ConcreteComponent>> {
+  + store: SkillSwapStore
+  + constructor(store)
+  + search(query, category)
+}
+class TimedListingSearch <<Decorator, ConcreteDecorator>> {
+  + wrapped: search object
+  + record: Function
+  + constructor(search, record)
+  + search(query, category)
+}
+class "server.mjs (module)" as Server <<Client>> {
+  + createSkillSwapServer(options)
+  + handleRequest(req, res)
+}
+ListingSearch ..|> SearchContract : supplies method
+TimedListingSearch ..|> SearchContract : supplies method
+TimedListingSearch "1" o-- "1" SearchContract : wrapped
+Server ..> SearchContract : HTTP handler calls search()
+Server ..> TimedListingSearch : optionally constructs wrapper
+note bottom of SearchContract
+  No runtime Component class and no JavaScript extends.
+  The structural contract is drawn as an interface.
+end note
+note bottom of TimedListingSearch
+  One class combines the wrapping structure
+  and the specific timing behavior.
+end note
+note bottom of Server
+  Client setup creates the plain search and optional wrapper.
+  Client use calls search() through the common contract.
+  This is a module containing functions, not a runtime server class.
+end note
+@enduml

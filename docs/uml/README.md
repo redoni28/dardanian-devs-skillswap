@@ -3,6 +3,8 @@
 SWEN383 Project Part 1. Team: Redon, Rinor, Granit, Leanda.
 Prepared for Professor Valon Raca. Design date: 13 October 2026.
 
+This folder preserves the Part 1 design. See the [Part 2 implementation UML](../../defense/uml/implementation/README.md) for the current JavaScript/SQLite class and sequence views.
+
 ## Contents
 
 Each diagram has an editable PlantUML source (`.puml`) and a vector image (`.svg`).
@@ -14,6 +16,10 @@ Each diagram has an editable PlantUML source (`.puml`) and a vector image (`.svg
 | SD-02 | [03-request-session.svg](03-request-session.svg) / [source](03-request-session.puml) | Request a session on an active listing |
 | SD-03 | [04-accept-session.svg](04-accept-session.svg) / [source](04-accept-session.puml) | Accept a request with participant locking |
 | SD-04 | [05-cancel-or-complete.svg](05-cancel-or-complete.svg) / [source](05-cancel-or-complete.puml) | Guard cancellation and completion |
+| SD-05 | [06-archive-skill.svg](06-archive-skill.svg) / [PNG](06-archive-skill.png) / [source](06-archive-skill.puml) | Archive a listing while preserving its session requests |
+| SD-06 | [07-search-skills.svg](07-search-skills.svg) / [PNG](07-search-skills.png) / [source](07-search-skills.puml) | Search active listings by text and category |
+
+SD-05 and SD-06 are supplementary sequences added for team review. The current Part 1 PDF contains SD-01 through SD-04. See the [archive rationale and planned checks](../design-review/archive-listing-rationale.md) and [search rationale and planned checks](../design-review/search-skills-rationale.md) for their relationship to the existing class diagram and patterns.
 
 SVG files are ready to view in a browser or include in a document. PlantUML files are the editable UML sources; regenerate their images with a PlantUML renderer after editing. The supplied SVGs use a custom typeset layout; another renderer will position the same model differently.
 

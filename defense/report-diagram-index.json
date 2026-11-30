@@ -1,0 +1,112 @@
+[
+  {
+    "id": "CD-01",
+    "file": "10-main-class",
+    "title": "Main application class view",
+    "old": "Domain-only CD-01",
+    "change": "Adds the actual Controller, View, service, store, pattern roles and called operations.",
+    "detail": "Part 1 showed domain entities while its sequences also used controllers, services and repositories. This implementation view now represents the actual software receivers and their operations. It labels module functions, callback objects and structural contracts explicitly; these boxes do not invent additional JavaScript classes.",
+    "flow": "Read Browser coordination first, then the HTTP boundary and Local Node server, Booking lifecycle, and SQLite data access. SessionRequest holds a State. The service creates and uses requests; the store owns queries and transactions.",
+    "note": "The separate record view shows database fields. The main class view is large, so this full vector foldout is supplied for zooming; the short report uses focused pattern views."
+  },
+  {
+    "id": "CD-02",
+    "file": "11-stored-data",
+    "title": "Stored records and relationships",
+    "old": "Part 1 entity attributes",
+    "change": "Shows actual SQLite columns; separates stored records from runtime classes.",
+    "detail": "Student profiles, skill offers and requests remain the domain information, but the demo does not declare Student or SkillListing runtime classes. This view shows the three actual tables, their primary/foreign keys and one-to-many relationships. The tutor is derived from the listing owner.",
+    "flow": "One student owns many listings and may be the learner in many requests. A request refers to one listing. Its tutor is that listing owner. Category is a fixed string choice; archiving changes active to zero and retains requests.",
+    "note": "Login, email and password columns from Part 1 are omitted intentionally. Status and end-after-start have database constraints. API ownership checks use the selected demo identity, not authenticated identity."
+  },
+  {
+    "id": "SD-01",
+    "file": "01-select-student",
+    "title": "Select a demo student",
+    "old": "New demo flow",
+    "change": "Adds student switching, parallel loaders and stale-response protection.",
+    "detail": "The student picker replaces registration/login for the classroom demonstration. The Controller changes the selected student, invalidates earlier responses, closes the previous form action, and clears the old displays.",
+    "flow": "selectStudent(id) calls beginStudentChange(id), then starts the offer and dashboard loaders. References lead to SD-02 and SD-07. Each loader checks the current revision before displaying results.",
+    "note": "This is demonstration identity selection. Anyone using the demo can select a seeded student. It must not be described as authentication or protection against impersonation."
+  },
+  {
+    "id": "SD-02",
+    "file": "02-search-offers",
+    "title": "Search offers with optional timing",
+    "old": "Old SD-06 search",
+    "change": "Replaces proposed repository search with the actual search object and optional Decorator.",
+    "detail": "The earlier supplementary sequence used ListingService and a SkillListingRepository that the class diagram did not declare. The current path names the real Controller, server module, search objects, store and View.",
+    "flow": "The browser sends an HTTP GET. The handler checks the demo student and calls search(). When timing is enabled, TimedListingSearch delegates to ListingSearch, which validates filters and asks the store for active matches. The wrapper records a duration and preserves the result.",
+    "note": "With timing disabled the handler calls ListingSearch directly. Invalid filters fail; an empty result is normal. Measurement covers server-side search only, not the full page or the unmeasured 1,000-listing target."
+  },
+  {
+    "id": "SD-03",
+    "file": "03-publish-edit-offer",
+    "title": "Publish or edit a skill offer",
+    "old": "Old SD-01 publish",
+    "change": "Adds actual form callbacks, HTTP routes, editing checks and a store transaction.",
+    "detail": "Part 1 sent a form to SkillController, ListingService and a repository without declaring them in CD-01. The new path uses the implemented Controller/View separation, real callback property and named server functions.",
+    "flow": "openListing() installs saveEditor(form) before showing the editor. Submission calls the callback and API. The service validates fields and enters transaction(work). Editing additionally checks ownership and active status before the store saves.",
+    "note": "Invalid input or ownership stops saving. Errors inside transaction(work) roll back. Success refreshes offers and the dashboard; the UI is updated by API responses rather than a server-rendered redirect."
+  },
+  {
+    "id": "SD-04",
+    "file": "04-request-session",
+    "title": "Request a future learning session",
+    "old": "Old SD-02 request",
+    "change": "Shows the real insert and validation path; SQLite supplies the initial PENDING status.",
+    "detail": "The proposal saved a newly constructed SessionRequest through repository interfaces. The implemented creation path instead inserts validated fields through the store. A State Context is restored when the saved request is later read for actions or the dashboard.",
+    "flow": "The Controller converts local form dates to ISO timestamps. The service validates dates and details, starts a write transaction, reloads the listing, and checks activity, different owner and future start. addRequest() inserts the row with the PENDING default.",
+    "note": "Pending requests do not reserve time. Missing, inactive, self-owned or invalid requests produce no insert. The displayed time zone is the browser zone; the demo does not enforce the fixed campus zone proposed in Part 1."
+  },
+  {
+    "id": "SD-05",
+    "file": "05-accept-session",
+    "title": "Accept through State and conflict checking",
+    "old": "Old SD-03 accept",
+    "change": "Separates the State transition, overlap query and save; replaces PostgreSQL row locks.",
+    "detail": "The old diagram combined request.accept() and repository.save() on one arrow. The refined diagram gives the Context and State their own lifelines and shows their real operations. The store begins a SQLite write transaction before the check-and-save work.",
+    "flow": "The service loads the row, checks participation and constructs SessionRequest. PendingState permits tutor acceptance before the start and installs AcceptedState. The service then checks overlaps for both students across teaching and learning roles, and saves only when free.",
+    "note": "A conflict discards the temporary changed Context without saving; rollback leaves the stored request PENDING. This uses BEGIN IMMEDIATE, not the proposed PostgreSQL participant-row locking protocol."
+  },
+  {
+    "id": "SD-06",
+    "file": "06-decline-cancel-complete",
+    "title": "Decline, cancel or complete a session",
+    "old": "Old SD-04 manage",
+    "change": "Makes State delegation, concrete-phase rules and terminal rejection explicit.",
+    "detail": "The earlier sequence described generic service checks and domain calls without a request lifeline. The new path restores the current concrete State and delegates through the shared Context operation. Cancellation confirmation happens before runAction().",
+    "flow": "The service loads a participating student's request in a transaction. changeStatus() delegates to the current State. Its guard checks allowedActions(); a permitted transition installs the next State and the store saves its label.",
+    "note": "Pending: tutor declines, learner cancels. Accepted: either participant cancels before start; tutor completes at/after end. Terminal phases reject further changes. These actions do not require an accepted-overlap query."
+  },
+  {
+    "id": "SD-07",
+    "file": "07-dashboard-observers",
+    "title": "Load the dashboard and notify observers",
+    "old": "New explicit flow",
+    "change": "Shows saved snapshots, State-derived actions, service totals and Observer notification.",
+    "detail": "Part 1 did not provide an equivalent dashboard sequence. The added flow connects the server's saved data to the two actual observer objects and the View methods, making both Information Expert and Observer responsibilities visible.",
+    "flow": "The service loads this student's requests, restores each State to calculate permitted actions, computes summary counts and loads own offers. The Controller checks response freshness, draws the other dashboard content, and publishes the snapshot. Each observer receives update(snapshot).",
+    "note": "The service calculates counts; the View displays them. The Subject updates one page synchronously. It does not push changes to other browsers, and an exception in one observer currently stops later observers."
+  },
+  {
+    "id": "SD-08",
+    "file": "08-archive-offer",
+    "title": "Archive an own offer",
+    "old": "Old SD-05 archive",
+    "change": "Uses actual store operations and makes the transaction and no-op case explicit.",
+    "detail": "The supplementary Part 1 flow called an entity's archive() and repository methods. The demo changes the listings.active flag through the store after a service ownership check. Existing requests remain intact.",
+    "flow": "After confirmation, the Controller posts the action. Inside transaction(work), ownListing() loads and checks the offer. An active owned listing becomes inactive; an already archived owned listing returns the same ID without another update.",
+    "note": "Missing or another student's listing is rejected. Search hides archived offers and requestSession rejects new requests. The SQLite write transaction serializes archiving with request creation."
+  },
+  {
+    "id": "SD-09",
+    "file": "09-edit-profile",
+    "title": "Edit the selected student profile",
+    "old": "New explicit flow",
+    "change": "Models the actual profile editor, update and reload without inventing a transaction call.",
+    "detail": "This new sequence documents the implemented profile use case. The Controller installs the profile callback before opening the View's editor. The service validates the name, bio and learning interests.",
+    "flow": "The server reads JSON and delegates to updateProfile(). The store performs one UPDATE, then the service reloads and returns the saved profile. The Controller updates the picker name, gives feedback and refreshes the displays.",
+    "note": "The single UPDATE is autocommitted; this path does not call transaction(work). Registration, password changes and account authentication are outside the demo implementation."
+  }
+]

@@ -1,0 +1,41 @@
+@startuml
+!include _style.iuml
+title SD-09 - Edit the selected demo student's profile
+actor Student as U
+participant "controller : SkillSwapController" as C
+participant "view : SkillSwapView" as V
+participant "server.mjs (module)" as H
+participant "service : SkillSwapService" as S
+participant "store : SkillSwapStore" as R
+
+U -> C : openProfile()
+note right of C : Install the profile's saveEditor(form) callback.
+C -> V : openProfile(student)
+V -> V : openEditor(title, fields, label)
+U -> C : submitEditor(form)
+C -> C : saveEditor(form)
+C -> C : api(path, options)
+C -> H : handleRequest(req, res)\n[HTTP PUT /api/profile]
+H -> S : student(actorId)
+S -> R : studentById(actorId)
+R --> S : demo student
+S --> H : student
+H -> H : readForm(req)
+H -> S : updateProfile(actorId, form)
+note right of S : Validate name, bio and learning interests.
+S -> R : updateStudent(actorId, fields)
+R --> S : UPDATE finished
+S -> S : student(actorId)
+S -> R : studentById(actorId)
+R --> S : updated profile
+S --> H : updated profile
+H -> H : json(res, status, data)
+H --> C : HTTP 200 + profile
+note right of C : Update this student's name in the picker.
+C -> V : notify(message)
+ref over C, V : Refresh offers (SD-02) and dashboard (SD-07)
+note over S, R
+  This is one autocommitted UPDATE, not transaction(work).
+  The demo has no registration, email, or password flow.
+end note
+@enduml

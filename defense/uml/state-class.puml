@@ -1,0 +1,61 @@
+@startuml
+title SkillSwap - State: Context, State, ConcreteStates and Client
+!include _pattern-style.iuml
+class SessionRequest <<Context>> {
+  + state: SessionState
+  + status: String {readOnly, derived}
+  + constructor(row)
+  + setState(state)
+  + allowedActions(actorId, now)
+  + changeStatus(action, actorId, now)
+}
+abstract class SessionState <<State>> {
+  + request: SessionRequest
+  + status: String {readOnly}
+  + constructor(request)
+  + allowedActions(actorId, now)
+  + changeStatus(action, actorId, now)
+  + transition(action)
+}
+class PendingState <<ConcreteState>> {
+  + status = PENDING
+  + allowedActions(actorId, now)
+  + transition(action)
+}
+class AcceptedState <<ConcreteState>> {
+  + status = ACCEPTED
+  + allowedActions(actorId, now)
+  + transition(action)
+}
+class DeclinedState <<ConcreteState>> {
+  + status = DECLINED
+}
+class CancelledState <<ConcreteState>> {
+  + status = CANCELLED
+}
+class CompletedState <<ConcreteState>> {
+  + status = COMPLETED
+}
+class SkillSwapService <<Client>> {
+  + actOnRequest(actorId, requestId, action)
+  + dashboard(actorId)
+}
+SessionRequest "1" o-- "1" SessionState : current state
+SessionState ..> SessionRequest : calls setState(next)
+SessionState <|-- PendingState
+SessionState <|-- AcceptedState
+SessionState <|-- DeclinedState
+SessionState <|-- CancelledState
+SessionState <|-- CompletedState
+SkillSwapService ..> SessionRequest : allowedActions(); changeStatus()
+note bottom of SkillSwapService
+  Client creates a Context from a saved row and uses its methods.
+  ConcreteStates choose the next phase.
+  The service separately coordinates conflicts and persistence.
+end note
+note bottom of SessionState
+  Abstract-style base in JavaScript; concrete states extend it.
+  Terminal states inherit allowedActions() returning [].
+  Derived Context status is the label saved in SQLite.
+end note
+@enduml

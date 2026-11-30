@@ -1,0 +1,48 @@
+@startuml
+!include _style.iuml
+title SD-03 - Publish or edit a skill offer
+actor Student as U
+participant "controller : SkillSwapController" as C
+participant "view : SkillSwapView" as V
+participant "server.mjs (module)" as H
+participant "service : SkillSwapService" as S
+participant "store : SkillSwapStore" as R
+
+U -> C : openListing(offer)
+note over C, V : Controller installs saveEditor(form), an async callback property.
+C -> V : openListing(offer)
+V -> V : openEditor(title, fields, label)
+U -> C : submitEditor(form)
+C -> C : saveEditor(form)
+C -> C : api(path, options)
+C -> H : handleRequest(req, res)\n[HTTP POST /api/listings or PUT /api/listings/:id]
+H -> S : student(actorId)
+S -> R : studentById(actorId)
+R --> S : demo student
+S --> H : student
+H -> H : readForm(req)
+H -> S : saveListing(actorId, form, listingId)
+note right of S : Validate title, description and category.
+S -> R : transaction(work)
+group inside transaction callback; BEGIN IMMEDIATE
+  opt editing an existing offer
+    S -> S : ownListing(actorId, listingId)
+    S -> R : listingById(listingId)
+    R --> S : listing
+    note right of S : Require ownership and active status.
+  end
+  S -> R : saveListing(actorId, fields, listingId)
+  R --> S : listing ID
+end
+R --> S : result after COMMIT
+S --> H : { id }
+H -> H : json(res, status, data)
+H --> C : HTTP 201 for create / 200 for edit
+C -> V : notify(message)
+ref over C, V : Refresh offers (SD-02) and dashboard (SD-07)
+note over H, R
+  Validation/ownership errors stop before saving.
+  An error inside transaction(work) causes ROLLBACK.
+  submitEditor displays an error in the open form.
+end note
+@enduml

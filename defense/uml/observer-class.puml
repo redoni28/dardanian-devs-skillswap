@@ -1,0 +1,54 @@
+@startuml
+title SkillSwap - Observer: Subject, Observer, ConcreteObservers and Client
+allowmixing
+!include _pattern-style.iuml
+class DashboardSessions <<Subject>> {
+  + observers: Set
+  + constructor()
+  + subscribe(observer): Function
+  + publish(snapshot)
+}
+interface "update(snapshot)\nStructural contract only" as ObserverContract <<Observer>> {
+  + update(snapshot)
+}
+object sessionListObserver <<ConcreteObserver>> {
+  update = snapshot => view.renderSessionList(snapshot)
+}
+object sessionSummaryObserver <<ConcreteObserver>> {
+  update = snapshot => view.renderSessionSummary(snapshot)
+}
+class "public/app.js (module)" as App <<Client>> {
+}
+class SkillSwapController <<supporting caller>> {
+  + sessionViews: DashboardSessions
+  + view: SkillSwapView
+  + refreshDashboard()
+}
+class SkillSwapView <<supporting display>> {
+  + renderSessionList(snapshot)
+  + renderSessionSummary(snapshot)
+}
+DashboardSessions "1" o-- "0..*" ObserverContract : subscribers
+sessionListObserver ..> ObserverContract : supplies update()
+sessionSummaryObserver ..> ObserverContract : supplies update()
+App ..> DashboardSessions : creates; subscribe()
+App ..> SkillSwapController : creates
+App ..> SkillSwapView : creates
+SkillSwapController ..> DashboardSessions : publish(data)
+sessionListObserver ..> SkillSwapView : renderSessionList(snapshot)
+sessionSummaryObserver ..> SkillSwapView : renderSessionSummary(snapshot)
+note bottom of ObserverContract
+  Observer is the shared update(snapshot) operation.
+  No separate abstract Observer class in JavaScript.
+end note
+note bottom of sessionListObserver
+  These ConcreteObservers are object literals,
+  not declared classes. update callbacks delegate to the View.
+end note
+note bottom of App
+  Client code creates the Subject and registers both objects.
+  The Controller later calls publish(data).
+  Controller and View are supporting app responsibilities,
+  not additional lecture roles in this pattern.
+end note
+@enduml

@@ -1,0 +1,14 @@
+✔ demo students can teach and learn; only the right participant may act (74.8195ms)
+✔ simultaneous acceptances cannot double book a tutor or a learner; back-to-back is allowed (38.4726ms)
+✔ search timing adds a measurement without changing the search contract (10.5302ms)
+✔ publish, edit, archive, and profile changes survive a server restart (61.4175ms)
+✔ State preserves the real before-version rules for all statuses, roles, time boundaries and actions (4.7644ms)
+✔ one request changes behavior as its state changes, and a saved status restores the same phase (0.2268ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 310.3471

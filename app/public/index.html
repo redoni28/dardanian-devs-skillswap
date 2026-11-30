@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkillSwap | Learn from your campus</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell header-inner">
+      <div class="brand"><span class="mark" aria-hidden="true">S</span><strong>SkillSwap</strong></div>
+      <nav aria-label="Main views" class="views">
+        <button type="button" id="browse-tab" aria-current="page">Explore</button>
+        <button type="button" id="dashboard-tab">My dashboard <span id="inbox-badge" class="badge" hidden></span></button>
+      </nav>
+      <label class="student-picker"><span>Demo student</span><select id="student-picker" autocomplete="off" disabled></select></label>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section id="browse-view" aria-labelledby="browse-heading">
+      <div class="hero">
+        <div class="hero-content">
+          <p class="eyebrow">The campus skill exchange</p>
+          <h1 id="browse-heading">Learn from each other.</h1>
+          <p>Find a student who can teach you something new, or offer a skill of your own. Sessions are free and one to one.</p>
+        </div>
+        <div class="hero-actions"><button id="publish-button" class="primary" type="button" disabled>+ Offer a skill</button></div>
+      </div>
+      <div class="section-heading"><div><p class="eyebrow">Explore</p><h2>Find a skill</h2></div><p class="muted" id="result-count" aria-live="polite"></p></div>
+      <form id="search-form" class="search-form" role="search">
+        <label>Search offers<input name="q" type="search" maxlength="120" placeholder="Try JavaScript or spreadsheets"></label>
+        <label>Category<select name="category" id="filter-category"><option value="">All categories</option></select></label>
+        <button class="primary" type="submit">Search</button>
+      </form>
+      <div class="offer-grid" id="offers"><p class="empty">Connecting to SkillSwap. If offers do not appear, run <code>node server.mjs</code> in the app folder and open the address printed in the terminal.</p></div>
+    </section>
+    <section id="dashboard-view" aria-labelledby="dashboard-heading" hidden>
+      <div class="section-heading dashboard-heading">
+        <div><p class="eyebrow">My dashboard</p><h1 id="dashboard-heading">Your activity</h1><p class="muted" id="profile-summary"></p></div>
+        <button id="profile-button" class="secondary" type="button">Edit profile</button>
+      </div>
+      <div class="stats" id="session-summary" aria-label="Session totals"></div>
+      <div class="dashboard-grid">
+        <div>
+          <div class="section-heading"><h2>My sessions</h2></div>
+          <div id="sessions" class="stack"></div>
+        </div>
+        <div>
+          <div class="section-heading"><h2>My offers</h2><button id="dashboard-publish" class="secondary small" type="button">+ New offer</button></div>
+          <div id="my-offers" class="stack"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer">SkillSwap · Dardanian Devs <span>Classroom demo · Switch students to try both sides of a booking.</span></footer>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <div class="dialog-head"><h2 id="editor-title"></h2><button id="close-editor" class="close" type="button" aria-label="Close">×</button></div>
+    <form id="editor-form">
+      <div id="editor-fields"></div>
+      <p id="form-error" role="alert" class="form-error" hidden></p>
+      <div class="dialog-actions"><button id="cancel-editor" class="secondary" type="button">Cancel</button><button class="primary" type="submit" id="save-editor">Save</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
