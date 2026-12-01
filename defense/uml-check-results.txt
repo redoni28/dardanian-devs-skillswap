@@ -1,1 +1,3 @@
+(node:43672) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 UML check passed: 130 software calls, 9 sequences, 60 distinct receiver operations.

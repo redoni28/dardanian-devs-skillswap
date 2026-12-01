@@ -1,0 +1,1 @@
+1 December 2026: Offline presentation passed: 11 slides, navigation, speaker notes, no overflow at 1280x720, no browser errors. Timings total 600 seconds. Print export: 11-page PDF.

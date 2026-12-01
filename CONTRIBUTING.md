@@ -2,7 +2,9 @@
 
 ### Team Contributions
 
-All four team members—Redon, Rinor, Granit, and Leanda—contributed equally to the project. Each member took an active role in the planning, design, documentation, and development process, sharing responsibilities and collaborating throughout the project.
+The team is Redon, Rinor, Granit, and Leanda. The Git history records the committed work: Redon published the original report and UML, Leanda added the Part 1 presentation outline, and Granit added supplementary sequences and the Part 2 app and defense materials in commit `ef74e2f`. Offline contributions are not inferred from commit counts. Record any additional contribution claims accurately.
+
+OpenAI Codex assisted the implementation, diagrams, tests, reports, submission review and presentation preparation. The team remains responsible for understanding, reviewing and defending the work.
 
 ## Documentation
 

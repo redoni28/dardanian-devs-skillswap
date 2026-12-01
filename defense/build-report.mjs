@@ -14,11 +14,11 @@ const markedPath = option('--deps') ? resolve(option('--deps'), 'marked/lib/mark
 const { marked } = await import(pathToFileURL(markedPath).href);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const here = fileURLToPath(new URL('./', import.meta.url));
-const output = option('--output') ? resolve(option('--output')) : resolve(root, '../output/pdf');
+const output = option('--output') ? resolve(option('--output')) : resolve(here, 'reports');
 mkdirSync(output, { recursive: true });
 mkdirSync(resolve(here, 'figures'), { recursive: true });
 const repo = 'https://github.com/redoni28/dardanian-devs-skillswap';
-const date = '30 November 2026';
+const date = '1 December 2026';
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const code = value => `<code>${esc(value)}</code>`;
 const p = value => `<p>${value}</p>`;
@@ -143,7 +143,7 @@ async function asset(path) {
 async function picture(path, alt, cls='') { const a=await asset(path); return `<img class="${cls}" src="${a.data}" alt="${esc(alt)}">`; }
 const header = label => `<header><strong>DARDANIAN DEVS / SKILLSWAP</strong><span>SWEN383 / PROJECT PART 2 / ${label}</span></header>`;
 function sheet(body,{label='PATTERNS AND EVALUATION',width=841.89,full=false,kind=''}={}) {
-  return `<section class="page ${full?'fullpage':'summarypage'} ${kind}" style="width:${width}pt" data-width="${width}">${header(label)}<main>${body}</main><footer><span>Dardanian Devs / Review draft / ${date}</span><span class="page-number"></span></footer></section>`;
+  return `<section class="page ${full?'fullpage':'summarypage'} ${kind}" style="width:${width}pt" data-width="${width}">${header(label)}<main>${body}</main><footer><span>Dardanian Devs / Part 2 / ${date}</span><span class="page-number"></span></footer></section>`;
 }
 const title=(n,small,big)=>`<div class="eyebrow">${n} / ${small}</div><h1>${big}</h1>`;
 const validation = table(['Check','Observed result'],[
@@ -178,7 +178,7 @@ summary.push(sheet(title('01','IMPLEMENTED APPLICATION','SkillSwap: from design 
     ['Request / States','Delegate allowed actions and phase transitions. A saved label restores the matching State object.'],
     ['SkillSwapStore','Own queries, constraints and write transactions. Archive retains request history.'],
   ])}<h2>Run and review</h2><pre>cd app\nnode server.mjs\n# Open http://127.0.0.1:3000/\nnode --test\nnode tools/check-uml.mjs</pre>${p('Part 1 stays as the baseline. The companion illustrated report includes every refined UML diagram and the full role-based code images.')}</div></div>`+
-  `<div class="disclosure"><strong>AI disclosure.</strong> OpenAI Codex assisted implementation, UML refinement, tests and report drafting. Prepared for team review; the team must understand and defend the resulting choices.</div>`));
+  `<div class="disclosure"><strong>AI disclosure.</strong> OpenAI Codex assisted implementation, UML refinement, tests, report drafting and presentation preparation. The team is responsible for understanding and defending the resulting choices.</div>`));
 
 summary.push(sheet(title('02','REFINEMENT AND EVALUATION','Addressing the Part 1 feedback')+
   p('The old class view showed domain entities, while sequences used undeclared controllers, services and repositories. The new main view models actual receivers and called operations. Module functions, callback objects and structural contracts are labeled explicitly.')+
@@ -236,7 +236,7 @@ full.push(sheet(title('01','PROJECT DESCRIPTION','SkillSwap: implemented design 
   `<h2>Boundaries and setup</h2>${p('No payments, credits, ratings, chat, built-in video, matching, group sessions or recurring bookings. Pending requests do not reserve time. Intervals are half-open: a session ending at 14:00 can be followed by one starting at 14:00.')}`+
   `<pre>cd app\nnode server.mjs\n# Open http://127.0.0.1:3000/ with Node.js 24 or newer.</pre>`+
   p('The server creates data/skillswap.db and seeds three students/four offers. Changes survive restart. Use the Node server, not VS Code Live Server. The normal application is bound to localhost.')+
-  `<div class="disclosure"><strong>AI disclosure.</strong> OpenAI Codex assisted implementation, diagram refinement, tests and report drafting. This document is prepared for team review. Individual contribution claims must reflect the real Git history.</div>`,{full:true,label:'FULL ILLUSTRATED REVIEW'}));
+  `<div class="disclosure"><strong>AI disclosure.</strong> OpenAI Codex assisted implementation, diagram refinement, tests, report drafting and presentation preparation. Individual contribution claims must reflect the real Git history. The team is responsible for the submitted work.</div>`,{full:true,label:'ILLUSTRATED COMPANION'}));
 
 full.push(sheet(title('02','ARCHITECTURE AND EVALUATION','Clear responsibilities, explicit tradeoffs')+
   table(['Layer / module','Responsibility'],[
@@ -365,7 +365,7 @@ try{
     writeFileSync(html,await page.content());
     const pdfPath=resolve(root,'defense/reports',pdfName);
     await page.pdf({path:pdfPath,preferCSSPageSize:true,printBackground:true,tagged:true,outline:true});
-    copyFileSync(pdfPath,resolve(output,pdfName));
+    if (resolve(output,pdfName) !== pdfPath) copyFileSync(pdfPath,resolve(output,pdfName));
     console.log(`${pdfName}: ${checks.length} designed pages; no content/footer overlap.`);
     await page.close();
   }

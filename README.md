@@ -6,9 +6,13 @@ SkillSwap is a campus web application where students offer skills, find peers wh
 
 **Team:** Redon, Rinor, Granit, and Leanda.
 
-**Project stage:** Part 2 report and local classroom demo, prepared for team review. The original Part 1 report and diagrams remain available as the design baseline.
+**Project stage:** Part 2 submission package and tested local classroom demo. The original Part 1 report and diagrams remain available as the design baseline.
 
-## Start here for the defense
+## Part 2 submission
+
+**Due:** Friday, 4 December 2026. **Presentation:** 7 or 9 December, according to the assigned slot.
+
+Use the [submission checklist](defense/SUBMISSION.md) and [ten-minute presentation notes](presentation-outline.md). The five-page PDF is the main written report; the illustrated companion is supporting evidence.
 
 Open [defense/index.html](defense/index.html) locally in a browser. It provides buttons for both PDFs, the main class diagram, all nine sequences, and each pattern's roles and code images. On GitHub, use the [defense folder index](defense/README.md) for direct file links.
 

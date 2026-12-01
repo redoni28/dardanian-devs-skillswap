@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-01",
+  "node": "v24.14.0",
+  "implementationSourceCommit": "ef74e2f",
+  "automatedTests": { "passed": 6, "failed": 0, "stateActionComparisons": 375 },
+  "uml": { "sequenceDiagrams": 9, "softwareCalls": 130, "distinctReceiverOperations": 60 },
+  "browserWalkthrough": "passed",
+  "reportPages": 5,
+  "illustratedCompanionPages": 34,
+  "presentation": { "slides": 11, "plannedSeconds": 600, "offlineBrowserCheck": "passed" },
+  "scope": "Local classroom demo; authentication, production load and cross-browser push are not implemented or established.",
+  "portalSubmission": "Not performed. Team must upload and confirm receipt."
+}

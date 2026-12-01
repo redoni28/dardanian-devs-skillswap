@@ -1,0 +1,20 @@
+name: Verify SkillSwap
+on:
+  push:
+  pull_request:
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test booking rules, persistence and patterns
+        working-directory: app
+        run: node --test
+      - name: Check UML receiver operations
+        working-directory: app
+        run: node tools/check-uml.mjs
+      - name: Check committed UML method index
+        run: git diff --exit-code -- defense/uml/implementation/method-index.md

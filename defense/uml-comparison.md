@@ -15,7 +15,7 @@ This is a consistency finding, not a guarantee of a grade or proof that every po
 - [Current implementation UML](uml/implementation/README.md): nine sequences, the main application class view, and a separate stored-record view.
 - The local `docs/uml/proposals` folder is an earlier, explicitly unadopted proposal. It is not the implemented Part 2 model.
 
-GitHub `main` remains the Part 1 baseline. The Part 2 code is under `app/`, while all new diagrams and reports are together under `defense/` on the separate `codex/skillswap-part2-review` branch. This comparison does not imply that the review branch has been merged.
+The Part 1 baseline is retained under `docs/` and in commit `47f2892`. Part 2 integrates Granit's implementation commit `ef74e2f` from `codex/skillswap-part2-review`, with code under `app/` and new diagrams/reports under `defense/`. The final submission is published on `main` with the earlier history preserved.
 
 ## The original mismatch
 
