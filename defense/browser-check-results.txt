@@ -1,0 +1,1 @@
+Browser passed: booking workflow, mobile layout, wrong-server guidance, and blocked browser storage.

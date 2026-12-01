@@ -1,118 +1,72 @@
-# SkillSwap — Part 1 Presentation Outline
+# SkillSwap - Part 2 final presentation
 
-**Team:** Dardanian Devs  
-**Members:** Redon, Leanda, Rinor, Granit  
-**Presentation date:** October 28, 2026  
-**Duration:** 5 minutes  
-**Report:** [SWEN383_P1_DardanianDevs.pdf](./docs/SWEN383_P1_DardanianDevs.pdf)
+**Duration:** 10 minutes. **Presentation:** 7 or 9 December 2026, according to the assigned slot.
 
-## 0:00–0:45 — Project purpose
-**Show report page 1.**
+Use [presentation.html](defense/presentation.html) for offline slides. Arrow keys move between slides; F enters fullscreen. Speaker notes and the editable deck are linked in [the submission checklist](defense/SUBMISSION.md).
 
-SkillSwap is a campus web application where students offer skills and find peers who can help them learn.
+Speaking assignments below are a suggested rehearsal split, not authorship claims. Redon: slides 1-3. Rinor: 4-5. Granit: 6-7 and 9. Leanda: 8 and 10-11.
 
-Students can arrange free, one-to-one learning sessions. The same student can be both a learner and a tutor.
+## 1. SkillSwap (0:00-0:30)
 
-For example, Rinor could find Redon's Java listing and request a 45-minute session. Redon can accept the request if both students are available.
+Introduce the team and the campus peer-learning problem. We will show the actual app, three applied GoF patterns, the refined UML and the evidence behind our evaluation. Source: README.md and defense/report.html.
 
-## 0:45–1:30 — Scope and features
-**Show report page 2.**
+## 2. Scope and the working demo (0:30-1:15)
 
-Our planned application includes:
-- Student accounts and profiles.
-- Creating, editing, and archiving skill listings.
-- Searching for skills and filtering by category.
-- Requesting sessions with proposed times and meeting details.
-- Accepting or declining requests.
-- Viewing, cancelling, and completing sessions.
+Use Arta requesting Dren’s JavaScript offer as the example. Profile editing, publishing, editing and archiving offers are implemented. Login is a deliberate demo limitation and the original account requirement is not fulfilled. Exclude payments, ratings, chat and group bookings. Source: app/README.md and defense/report.html page 1.
 
-The first release serves one university community. Payments, ratings, real-time chat, built-in video calls, and group classes are outside its scope.
+## 3. Architecture and responsibilities (1:15-2:15)
 
-Keeping the scope focused makes the project manageable within the semester.
+Part 1 proposed Spring, Thymeleaf, JPA and PostgreSQL. The implemented demo uses browser JavaScript, a Node 24+ HTTP server and built-in SQLite. There are no app npm dependencies. Explain the HTTP boundary and why the service is Information Expert for totals. This is a local classroom implementation, with fewer setup steps. Source: app/README.md; app/server.mjs, service.mjs and store.mjs.
 
-## 1:30–2:30 — Class diagram
-**Show report page 4.**
+## 4. UML refinements from Part 1 (2:15-3:15)
 
-Our main classes are Student, SkillListing, SkillCategory, and SessionRequest.
+Open defense/uml/implementation/review.html if a full view is requested. The domain-only Part 1 diagram lacked declarations for controllers, services and repositories used by its sequences. Current diagrams label modules, object literals and structural contracts honestly. The source checker verifies 130 call arrows and 60 receiving operations across nine sequences, not execution correctness. Source: defense/uml-comparison.md and defense/uml/implementation/README.md.
 
-A student can own multiple skill listings. Each listing belongs to one category. A session request connects one learner to one listing, and the listing's owner is the tutor.
+## 5. State: booking phases own their rules (3:15-4:20)
 
-Learner and tutor are roles, not separate account types.
+Point to app/session-request.mjs and session-states.mjs. Pending allows only the tutor to accept before start. Accepted allows participant cancellation before start or tutor completion at/after end. Each active State creates the next State. SQLite stores a label; loading restores the phase object. Show Context, State, ConcreteState and service Client roles. Cost: more classes and changes to mappings and constraints when adding a phase. A conditional version was smaller. State differs from Strategy because phases have legal transitions. Source: defense/patterns/state.md; 375 baseline comparisons in app/test/state.test.mjs.
 
-SessionStatus represents the request's current state: PENDING, ACCEPTED, DECLINED, CANCELLED, or COMPLETED.
+## 6. Observer: one saved snapshot, two displays (4:20-5:20)
 
-The design uses guarded methods such as accept(), cancel(), and complete() to prevent invalid status changes.
+Startup in app/public/app.js creates the Subject and registers sessionListObserver and sessionSummaryObserver. Controller fetches saved data, rejects stale responses and publishes it. The service calculates totals; View only displays them. Object literals implement a structural contract; there is no abstract Observer runtime class. Adding a display is a subscription change. Cost: synchronous indirect calls, one failing observer stops the rest, and no cross-browser push. Source: defense/patterns/observer.md; app/public/dashboard-sessions.js.
 
-## 2:30–3:30 — Request and acceptance walkthrough
-**Show report pages 7–8.**
+## 7. Decorator: optional search timing (5:20-6:20)
 
-1. A learner selects an active skill listing and submits a proposed time and meeting details.
-2. The application checks the listing, the time, and that the learner is not requesting their own listing.
-3. A valid request is saved as PENDING. Pending requests do not reserve time.
-4. The tutor chooses to accept the request.
-5. The service locks both participant records in a consistent order and reloads the request.
-6. It checks that the tutor is authorized, the request is still pending, the start is in the future, and neither participant has an overlapping accepted session.
-7. If all checks pass, the request becomes ACCEPTED and the transaction commits. Otherwise, the operation is rejected without accepting the request.
+Open app/timed-listing-search.mjs. The server optionally wraps ListingSearch at setup. The HTTP handler uses the same search method. One class combines Decorator and ConcreteDecorator because only one wrapper is needed. Tests compare normal results and validation errors with timing enabled and disabled. Timing does not make search faster and does not establish a full-page performance target. The callback must not throw. Compare Adapter, which translates an interface, and Proxy, which typically controls access. Source: defense/patterns/decorator.md and app/test/booking.test.mjs.
 
-These checks are part of our proposed design and have not yet been demonstrated by implementation tests.
+## 8. Live demo: request and accept (6:20-7:50)
 
-## 3:30–4:30 — Design risks and planned patterns
-**Show report page 10.**
+Start node server.mjs in app before speaking. Use a future date and a 45-minute interval, Campus library, and a short message. Show the server timing line after search for Decorator, the State-controlled accept action, and both displays changing through Observer. Use a separate temporary database for rehearsal; do not delete an existing demo database. If the live app fails, use defense/presentation-images/demo-dashboard.png and show test output. Stop at 90 seconds. Source: app/README.md and reproduced browser walkthrough.
 
-### Risk 1: Business rules scattered across screens
+## 9. Acceptance and double-booking protection (7:50-8:35)
 
-If controllers repeat ownership and status checks, different screens could enforce different rules.
+State first changes a temporary Context in memory. The service then checks overlaps and saves only if conflict-free. A conflict discards the object and leaves the stored request PENDING. Pending requests reserve no time. SQLite serializes writers. This replaces, rather than implements, the planned PostgreSQL participant locks. Current tests cover competing HTTP requests to one local server; multi-process/load behavior is not established. Source: app/service.mjs actOnRequest; app/store.mjs transaction and hasAcceptedOverlap; SD-05.
 
-We plan to use a Service Layer and domain encapsulation. SessionService coordinates permissions and time checks, while SessionRequest methods guard valid state transitions.
+## 10. Evaluation and remaining limits (8:35-9:30)
 
-The tradeoff is an additional application layer, but it gives business operations a clear location.
+The integration suite checks participant/time rules, conflicting and back-to-back accepts, timing transparency, archiving, profile/listing edits and persistence across restart. Browser checks include requests, acceptance, cancellation, summaries, wrong-server guidance and blocked session storage. The UML checker tests names/membership, not execution order or full UML correctness. No 1,000-listing benchmark, formal accessibility audit or fault-injected save-failure test is claimed. Source: defense/test-results.txt, uml-check-results.txt and browser-check-results.txt; tests rerun 1 December 2026 on Node v24.14.0.
 
-### Risk 2: Two overlapping bookings accepted concurrently
+## 11. Final deliverables and discussion (9:30-10:00)
 
-Two requests could both appear conflict-free before either acceptance finishes.
+Repository: https://github.com/redoni28/dardanian-devs-skillswap/ . The five-page PDF is the main report. The 34-page illustrated PDF is optional supporting evidence. State, Observer and Decorator are the three applied GoF patterns. Service Layer and persistence coordination are supporting architecture decisions. OpenAI Codex assisted implementation, diagrams, tests, reports and presentation preparation. Close at 10:00 and invite questions. Source: defense/SUBMISSION.md and report AI disclosure.
 
-We plan to use Unit of Work with database transactions, participant locks, and a fresh overlap check after locking.
+## Before the session
 
-A transaction alone does not prevent this race. Every acceptance path must follow the same locking protocol.
+- Use Node.js 24+. From `app`, run `node server.mjs` and open the printed address. Keep the terminal visible for search timing.
+- Open the slides, the app, the UML viewer and the relevant pattern source files before presenting.
+- Pick a future session time and rehearse the 90-second request/accept flow. Do not alter the system clock to demonstrate completion; the controlled-clock tests cover it.
+- Rehearse with a ten-minute timer. Keep the saved demo screenshot available as a fallback.
+- Every member should be able to explain Context/State, Subject/Observer and Component/Decorator roles, the transaction boundary, and the disclosed limits.
 
-The tradeoff is that simultaneous operations may wait for locks.
+## Likely defense questions
 
-### Additional planned pattern: Repository
-
-Repositories keep persistence operations separate from business logic. They provide focused methods for finding, locking, and saving records.
-
-## 4:30–5:00 — Next steps and planned testing
-**Show report page 11.**
-
-Next, we plan to implement the proposed application and test its business rules.
-
-Key checks include:
-- Rejecting unauthorized actions and invalid status changes.
-- Preventing overlapping accepted bookings.
-- Allowing back-to-back sessions.
-- Rolling back failed operations without leaving partial changes.
-
-We will update the UML diagrams as the implementation develops.
-
-## Speaking assignments
-
-To be agreed by the team before rehearsal. These assignments describe presentation responsibilities, not authorship of the existing report.
-
-| Section | Speaker |
-|---|---|
-| Project purpose and scope | To be agreed |
-| Class diagram | To be agreed |
-| Request and acceptance walkthrough | To be agreed |
-| Risks, patterns, and next steps | To be agreed |
-
-## Preparation checklist
-
-- [ ] Each speaker reads the relevant report pages and checks these notes.
-- [ ] The team agrees on speaking assignments.
-- [ ] Everyone can explain the main classes and session lifecycle.
-- [ ] Everyone can explain why transactions alone do not prevent double booking.
-- [ ] The team rehearses with the report visible and a five-minute timer.
-- [ ] The team adjusts the notes if rehearsal exceeds five minutes.
-- [ ] The final PDF and repository link are submitted through myCourses.
-- [ ] The team verifies that the submission was received.
-
+| Question | Answer |
+| --- | --- |
+| Why State instead of a status conditional? | It groups phase-dependent behavior and legal transitions; the tradeoff is more classes. The small conditional baseline remains reasonable. |
+| Are the Observer and Component base classes missing? | Their shared methods are structural contracts in JavaScript. The diagrams label them as contracts. |
+| Does Observer save sessions or push between browsers? | The server saves first. This page publishes the returned snapshot. Other browsers need their own refresh. |
+| Does Decorator improve performance? | It measures server search time and keeps measurement separate. It does not accelerate search. |
+| Is a transaction alone sufficient to prevent overlapping accepts? | Here BEGIN IMMEDIATE serializes writers before checking and saving. The earlier PostgreSQL design required ordered participant locks as well. |
+| Can a student be booked as a tutor and learner at once? | The overlap query checks both participants across both roles. |
+| Are all Part 1 requirements complete? | No. Authentication and the fixed campus timezone are explicitly outside this demo implementation. |
+| What did Granit contribute? | Commit ef74e2f contains the Part 2 implementation and defense package; his earlier commits add two sequences. Preserve the actual history. |

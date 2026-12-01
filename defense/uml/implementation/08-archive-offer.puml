@@ -1,0 +1,45 @@
+@startuml
+!include _style.iuml
+title SD-08 - Archive an own offer without losing requests
+actor Owner as U
+participant "controller : SkillSwapController" as C
+participant "server.mjs (module)" as H
+participant "service : SkillSwapService" as S
+participant "store : SkillSwapStore" as R
+
+note over U, C : User confirms archive before calling runAction().
+U -> C : runAction(button, action)
+note right of C : The supplied action callback calls api().
+C -> C : api(path, options)
+C -> H : handleRequest(req, res)\n[HTTP POST /api/listings/:id/archive]
+H -> S : student(actorId)
+S -> R : studentById(actorId)
+R --> S : demo student
+S --> H : student
+H -> S : archiveListing(actorId, listingId)
+S -> R : transaction(work)
+group inside transaction callback; BEGIN IMMEDIATE
+  S -> S : ownListing(actorId, listingId)
+  S -> R : listingById(listingId)
+  R --> S : listing / missing
+  alt owned and active
+    S -> R : archiveListing(listingId)
+    R --> S : active = 0
+  else owned but already archived
+    note over S, R : No-op: return the same ID.
+  else missing or owned by another student
+    note over S, R : Throw AppError; ROLLBACK.
+  end
+end
+R --> S : result after COMMIT, or propagated error
+S --> H : { id } / error
+H -> H : json(res, status, data)
+H --> C : HTTP response
+ref over C : Refresh offers (SD-02) and dashboard (SD-07)
+note over S, R
+  Archive changes only listings.active.
+  Search hides the offer; requestSession rejects new requests.
+  Existing requests remain unchanged. The write transaction
+  serializes this operation with creating a request.
+end note
+@enduml

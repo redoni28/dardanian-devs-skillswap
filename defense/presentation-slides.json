@@ -1,0 +1,123 @@
+[
+  {
+    "title": "SkillSwap",
+    "seconds": 30,
+    "subtitle": "Patterns, Architecture & Evaluation",
+    "lines": [
+      "Dardanian Devs",
+      "Redon · Rinor · Granit · Leanda",
+      "SWEN383 / Professor Valon Raca"
+    ],
+    "notes": "Introduce the team and the campus peer-learning problem. We will show the actual app, three applied GoF patterns, the refined UML and the evidence behind our evaluation. Source: README.md and defense/report.html."
+  },
+  {
+    "title": "Scope and the working demo",
+    "seconds": 45,
+    "lines": [
+      "Students offer skills and arrange free one-to-one sessions.",
+      "A student may teach and learn using the same profile.",
+      "Implemented: offers, search, requests, decisions and history.",
+      "Demo scope: a student picker replaces authentication."
+    ],
+    "notes": "Use Arta requesting Dren’s JavaScript offer as the example. Profile editing, publishing, editing and archiving offers are implemented. Login is a deliberate demo limitation and the original account requirement is not fulfilled. Exclude payments, ratings, chat and group bookings. Source: app/README.md and defense/report.html page 1."
+  },
+  {
+    "title": "Architecture and responsibilities",
+    "seconds": 60,
+    "lines": [
+      "Browser Controller coordinates events and HTTP requests.",
+      "View renders forms, session cards and supplied totals.",
+      "Service validates use cases and calculates dashboard totals.",
+      "State objects own phase rules. Store owns SQL and transactions."
+    ],
+    "notes": "Part 1 proposed Spring, Thymeleaf, JPA and PostgreSQL. The implemented demo uses browser JavaScript, a Node 24+ HTTP server and built-in SQLite. There are no app npm dependencies. Explain the HTTP boundary and why the service is Information Expert for totals. This is a local classroom implementation, with fewer setup steps. Source: app/README.md; app/server.mjs, service.mjs and store.mjs."
+  },
+  {
+    "title": "UML refinements from Part 1",
+    "seconds": 60,
+    "lines": [
+      "Before: sequences called services absent from the class view.",
+      "Now: main class view declares the actual receiving operations.",
+      "Nine sequences trace the implemented workflows.",
+      "A separate record view shows SQLite fields and foreign keys."
+    ],
+    "notes": "Open defense/uml/implementation/review.html if a full view is requested. The domain-only Part 1 diagram lacked declarations for controllers, services and repositories used by its sequences. Current diagrams label modules, object literals and structural contracts honestly. The source checker verifies 130 call arrows and 60 receiving operations across nine sequences, not execution correctness. Source: defense/uml-comparison.md and defense/uml/implementation/README.md."
+  },
+  {
+    "title": "State: booking phases own their rules",
+    "seconds": 65,
+    "lines": [
+      "Context: SessionRequest delegates to its current State.",
+      "State: SessionState defines the guard and operation contract.",
+      "Pending, Accepted and terminal classes supply phase behavior.",
+      "Risk addressed: scattered or inconsistent status conditions."
+    ],
+    "notes": "Point to app/session-request.mjs and session-states.mjs. Pending allows only the tutor to accept before start. Accepted allows participant cancellation before start or tutor completion at/after end. Each active State creates the next State. SQLite stores a label; loading restores the phase object. Show Context, State, ConcreteState and service Client roles. Cost: more classes and changes to mappings and constraints when adding a phase. A conditional version was smaller. State differs from Strategy because phases have legal transitions. Source: defense/patterns/state.md; 375 baseline comparisons in app/test/state.test.mjs."
+  },
+  {
+    "title": "Observer: one saved snapshot, two displays",
+    "seconds": 60,
+    "lines": [
+      "Subject: DashboardSessions stores subscriptions.",
+      "Contract: update(snapshot). Two objects implement it.",
+      "One observer draws sessions. The other draws totals and badge.",
+      "Risk addressed: display update wiring grows with each new view."
+    ],
+    "notes": "Startup in app/public/app.js creates the Subject and registers sessionListObserver and sessionSummaryObserver. Controller fetches saved data, rejects stale responses and publishes it. The service calculates totals; View only displays them. Object literals implement a structural contract; there is no abstract Observer runtime class. Adding a display is a subscription change. Cost: synchronous indirect calls, one failing observer stops the rest, and no cross-browser push. Source: defense/patterns/observer.md; app/public/dashboard-sessions.js."
+  },
+  {
+    "title": "Decorator: optional search timing",
+    "seconds": 60,
+    "lines": [
+      "Component contract: search(query, category).",
+      "ConcreteComponent: ListingSearch validates and queries.",
+      "TimedListingSearch wraps it and records elapsed time.",
+      "Risk addressed: timing code becomes mixed with search rules."
+    ],
+    "notes": "Open app/timed-listing-search.mjs. The server optionally wraps ListingSearch at setup. The HTTP handler uses the same search method. One class combines Decorator and ConcreteDecorator because only one wrapper is needed. Tests compare normal results and validation errors with timing enabled and disabled. Timing does not make search faster and does not establish a full-page performance target. The callback must not throw. Compare Adapter, which translates an interface, and Proxy, which typically controls access. Source: defense/patterns/decorator.md and app/test/booking.test.mjs."
+  },
+  {
+    "title": "Live demo: request and accept",
+    "seconds": 90,
+    "lines": [
+      "As Arta, search JavaScript and request a future session.",
+      "Switch to Dren. Show the pending card and incoming badge.",
+      "Accept. Show the accepted card and updated summary.",
+      "Switch to Arta to confirm the saved result."
+    ],
+    "notes": "Start node server.mjs in app before speaking. Use a future date and a 45-minute interval, Campus library, and a short message. Show the server timing line after search for Decorator, the State-controlled accept action, and both displays changing through Observer. Use a separate temporary database for rehearsal; do not delete an existing demo database. If the live app fails, use defense/presentation-images/demo-dashboard.png and show test output. Stop at 90 seconds. Source: app/README.md and reproduced browser walkthrough."
+  },
+  {
+    "title": "Acceptance and double-booking protection",
+    "seconds": 45,
+    "lines": [
+      "BEGIN IMMEDIATE starts before loading and checking.",
+      "Check accepted overlaps across both students and both roles.",
+      "Save only after all checks pass. Otherwise roll back.",
+      "Half-open intervals allow back-to-back sessions."
+    ],
+    "notes": "State first changes a temporary Context in memory. The service then checks overlaps and saves only if conflict-free. A conflict discards the object and leaves the stored request PENDING. Pending requests reserve no time. SQLite serializes writers. This replaces, rather than implements, the planned PostgreSQL participant locks. Current tests cover competing HTTP requests to one local server; multi-process/load behavior is not established. Source: app/service.mjs actOnRequest; app/store.mjs transaction and hasAcceptedOverlap; SD-05."
+  },
+  {
+    "title": "Evaluation and remaining limits",
+    "seconds": 55,
+    "lines": [
+      "6 automated tests pass, including 375 State action comparisons.",
+      "Browser walkthrough passes, including mobile and saved changes.",
+      "UML check passes: 130 calls, 9 sequences, 60 operations.",
+      "Limits: no login, cross-browser push or production load evidence."
+    ],
+    "notes": "The integration suite checks participant/time rules, conflicting and back-to-back accepts, timing transparency, archiving, profile/listing edits and persistence across restart. Browser checks include requests, acceptance, cancellation, summaries, wrong-server guidance and blocked session storage. The UML checker tests names/membership, not execution order or full UML correctness. No 1,000-listing benchmark, formal accessibility audit or fault-injected save-failure test is claimed. Source: defense/test-results.txt, uml-check-results.txt and browser-check-results.txt; tests rerun 1 December 2026 on Node v24.14.0."
+  },
+  {
+    "title": "Final deliverables and discussion",
+    "seconds": 30,
+    "lines": [
+      "Five-page report with pattern roles, design choices and evaluation.",
+      "Refined UML with editable sources and an illustrated companion.",
+      "Runnable app, repeatable checks and preserved Git history.",
+      "AI assistance is disclosed. The team is responsible for the work."
+    ],
+    "notes": "Repository: https://github.com/redoni28/dardanian-devs-skillswap/ . The five-page PDF is the main report. The 34-page illustrated PDF is optional supporting evidence. State, Observer and Decorator are the three applied GoF patterns. Service Layer and persistence coordination are supporting architecture decisions. OpenAI Codex assisted implementation, diagrams, tests, reports and presentation preparation. Close at 10:00 and invite questions. Source: defense/SUBMISSION.md and report AI disclosure."
+  }
+]

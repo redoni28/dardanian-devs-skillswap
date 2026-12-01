@@ -1,0 +1,28 @@
+@startuml
+!include _style.iuml
+title SD-01 - Select a demo student
+actor Student as U
+participant "controller : SkillSwapController" as C
+participant "view : SkillSwapView" as V
+
+U -> C : selectStudent(id)
+note right of C
+  Demo identity only: no login.
+  Set studentId, remember the selection if possible,
+  invalidate older responses and close the old form action.
+end note
+C -> V : beginStudentChange(id)
+V --> C : old student's displays cleared
+par load offers
+  C -> C : refreshOffers()
+  ref over C, V : SD-02: search and display active offers
+else load personal dashboard
+  C -> C : refreshDashboard()
+  ref over C, V : SD-07: load sessions, totals and own offers
+end
+note over C, V
+  Each loader checks its revision before displaying a response.
+  A response for the old student cannot overwrite the new student.
+  Failures show an error; switching students remains possible.
+end note
+@enduml

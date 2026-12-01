@@ -1,0 +1,13 @@
+{
+  "name": "skillswap-report-tools",
+  "private": true,
+  "type": "module",
+  "description": "Optional PDF and browser verification tools; not needed to run the SkillSwap app.",
+  "engines": { "node": ">=24" },
+  "scripts": { "build": "node build-report.mjs" },
+  "devDependencies": {
+    "marked": "17.0.5",
+    "playwright": "1.62.1",
+    "sharp": "0.35.5"
+  }
+}

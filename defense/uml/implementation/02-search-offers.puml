@@ -1,0 +1,40 @@
+@startuml
+!include _style.iuml
+title SD-02 - Search offers with optional timing (Decorator)
+actor Student as U
+participant "controller : SkillSwapController" as C
+participant "server.mjs (module)" as H
+participant "service : SkillSwapService" as S
+participant "store : SkillSwapStore" as R
+participant "search : TimedListingSearch" as T
+participant "wrapped : ListingSearch" as Q
+participant "view : SkillSwapView" as V
+
+U -> C : refreshOffers()
+C -> C : api(path, options)
+C -> H : handleRequest(req, res)\n[HTTP GET /api/listings?q=...&category=...]
+H -> S : student(actorId)
+S -> R : studentById(actorId)
+R --> S : demo student / missing
+S --> H : student / error
+H -> T : search(query, category)
+note right of T : Record starting time.
+T -> Q : search(query, category)
+note right of Q : Validate and trim filters.
+Q -> R : findActiveListings(query, category)
+R --> Q : active listing summaries
+Q --> T : summaries
+note right of T
+  finally: call the recording callback with elapsed time.
+  Timing is a measurement, not a search speed improvement.
+end note
+T --> H : same summaries
+H -> H : json(res, status, data)
+H --> C : HTTP 200 + summaries
+note right of C : Ignore stale results after a student/filter change.
+C -> V : renderOffers(offers, studentId)
+note over T, Q
+  When timing is disabled, the handler calls ListingSearch directly.
+  Invalid filters return an error. Empty results are a normal success.
+end note
+@enduml
