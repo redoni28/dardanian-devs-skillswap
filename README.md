@@ -12,7 +12,7 @@ SkillSwap is a campus web application where students offer skills, find peers wh
 
 **Due:** Friday, 4 December 2026. **Presentation:** 7 or 9 December, according to the assigned slot.
 
-Use the [submission checklist](defense/SUBMISSION.md) and [ten-minute presentation notes](presentation-outline.md). The five-page PDF is the main written report; the illustrated companion is supporting evidence.
+Use the [submission checklist](defense/SUBMISSION.md) and [ten-minute presentation notes](presentation-outline.md). **Upload only the five-page PDF to the course portal.** It links directly to all refined UML, supporting evidence, the presentation and GitHub history. The other materials remain in this repository.
 
 Open [defense/index.html](defense/index.html) locally in a browser. It provides buttons for both PDFs, the main class diagram, all nine sequences, and each pattern's roles and code images. On GitHub, use the [defense folder index](defense/README.md) for direct file links.
 

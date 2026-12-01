@@ -6,6 +6,7 @@
   "uml": { "sequenceDiagrams": 9, "softwareCalls": 130, "distinctReceiverOperations": 60 },
   "browserWalkthrough": "passed",
   "reportPages": 5,
+  "portalUpload": { "fileCount": 1, "format": "PDF", "clickableLinks": 16, "linkedUmlViews": 11 },
   "illustratedCompanionPages": 34,
   "presentation": { "slides": 11, "plannedSeconds": 600, "offlineBrowserCheck": "passed" },
   "scope": "Local classroom demo; authentication, production load and cross-browser push are not implemented or established.",

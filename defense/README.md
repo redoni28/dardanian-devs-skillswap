@@ -13,7 +13,7 @@ Part 2 integrates Granit's `codex/skillswap-part2-review` work into the submissi
 - [Editable concise report](report.html) and [editable illustrated report](illustrated-report.html). Images are embedded, so these HTML files can be reviewed on their own. Both use the same teal/navy visual style as Part 1.
 - [Ten-minute offline presentation](presentation.html), [portable presentation PDF](reports/SWEN383_P2_Presentation.pdf), and [timed speaker notes](../presentation-outline.md). Rebuild the offline slides with `node defense/build-presentation.mjs` from the repository root. The slide text and notes are in `presentation-slides.json`; `author-presentation.mjs` is the callback used to build the editable deck in Artifact Session.
 
-The concise PDF is the main report for the stated page limit. The illustrated PDF is supporting material, not an extra 34 pages appended to that report. If newer myCourses instructions prescribe a different format, apply those before final submission. The requirement reference available here is SWEN383 Week 1 slides 6 and 9-11, together with the reported Part 1 feedback.
+**The course portal accepts one PDF: upload only the five-page concise report.** Its clickable links provide the final UML, illustrated evidence, presentation and commit history in GitHub. Keep the companion and slides in the repository. The report therefore stays within the stated 4-5 page limit. The requirement reference available here is SWEN383 Week 1 slides 6 and 9-11, together with the reported Part 1 feedback.
 
 ## Requirement to evidence
 
